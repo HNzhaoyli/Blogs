@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection | zhaoyli&#39;s Blog</title>
+<meta name="keywords" content="协同约束, 3D-2D投影对齐">
+<meta name="description" content="
+
+🏛️ 会议/期刊：CVPR / ICCV / ECCV
+📅 发表年份：2026
+💻 开源代码：GitHub 链接
+📄 论文题目：SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection
+
+
+1. 文献背景与研究动机
+背景与现状
+单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。">
+<meta name="author" content="">
+<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/">
+<link crossorigin="anonymous" href="/Blogs/assets/css/stylesheet.42e47b53807f8ae26c8c66463d90a62b9df297c5745fb962654b1fb0396e6f0c.css" integrity="sha256-QuR7U4B/iuJsjGZGPZCmK53yl8V0X7liZUsfsDlubww=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://zhaoylee.github.io/Blogs/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://zhaoylee.github.io/Blogs/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://zhaoylee.github.io/Blogs/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://zhaoylee.github.io/Blogs/apple-touch-icon.png">
+<link rel="mask-icon" href="https://zhaoylee.github.io/Blogs/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+
+<script type="text/javascript"
+        async
+        src="https://cdn.bootcss.com/mathjax/2.7.3/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\[\[','\]\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+    TeX: { equationNumbers: { autoNumber: "AMS" },
+         extensions: ["AMSmath.js", "AMSsymbols.js"] }
+  }
+});
+
+MathJax.Hub.Queue(function() {
+    
+    
+    
+    var all = MathJax.Hub.getAllJax(), i;
+    for(i = 0; i < all.length; i += 1) {
+        all[i].SourceElement().parentNode.className += ' has-jax';
+    }
+});
+</script>
+
+<style>
+code.has-jax {
+    font: inherit;
+    font-size: 100%;
+    background: inherit;
+    border: inherit;
+    color: #515151;
+}
+</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/">
+  <meta property="og:site_name" content="zhaoyli&#39;s Blog">
+  <meta property="og:title" content="SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection">
+  <meta property="og:description" content="🏛️ 会议/期刊：CVPR / ICCV / ECCV
+📅 发表年份：2026
+💻 开源代码：GitHub 链接
+📄 论文题目：SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection
+1. 文献背景与研究动机 背景与现状 单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-03-15T19:38:47+08:00">
+    <meta property="article:modified_time" content="2026-03-15T13:33:44+00:00">
+    <meta property="article:tag" content="协同约束">
+    <meta property="article:tag" content="3D-2D投影对齐">
+    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/cover.jpg">
+  <meta name="twitter:title" content="SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection">
+  <meta name="twitter:description" content="🏛️ 会议/期刊：CVPR / ICCV / ECCV
+📅 发表年份：2026
+💻 开源代码：GitHub 链接
+📄 论文题目：SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection
+1. 文献背景与研究动机 背景与现状 单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://zhaoylee.github.io/Blogs/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "",
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  3 ,
+      "name": "SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection",
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection",
+  "name": "SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection",
+  "description": " 🏛️ 会议/期刊：CVPR / ICCV / ECCV\n📅 发表年份：2026\n💻 开源代码：GitHub 链接\n📄 论文题目：SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection\n1. 文献背景与研究动机 背景与现状 单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。\n",
+  "keywords": [
+    "协同约束", "3D-2D投影对齐"
+  ],
+  "articleBody": " 🏛️ 会议/期刊：CVPR / ICCV / ECCV\n📅 发表年份：2026\n💻 开源代码：GitHub 链接\n📄 论文题目：SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection\n1. 文献背景与研究动机 背景与现状 单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。\n核心问题 目前主流的方法多采用解耦预测范式（Decoupled Prediction Paradigm）：将3D边界框的回归任务拆分为多个独立的分支，分别预测中心点、深度、尺寸和旋转角。\n痛点： 这种策略虽然简化了学习，但忽略了各几何属性之间的协同约束关系。\n后果： 预测结果往往缺乏几何一致性（如3D框在投影回2D平面时与原物体不匹配），导致定位精度遇到瓶颈。\n整体框架图 2. 核心技术：SPAN 框架 论文提出了 SPAN (Spatial-Projection Alignment)，这是一种可插件式（Plug-and-play）的优化框架，核心包含两大对齐组件和一套训练策略。\n(1) 空间点对齐 (Spatial Point Alignment) 原理： 强制预测的3D边界框与地面真值（Ground-truth）之间存在显式的全局空间约束。\n作用： 纠正因解耦回归导致的“空间漂移”。它不是单独看深度或位置，而是将3D框作为一个整体，通过惩罚空间顶点的偏移来保证整体几何形状的正确性。\n(2) 3D-2D 投影对齐 (3D-2D Projection Alignment) 原理： 确保3D框在投影到2D图像平面后，能紧密且准确地嵌套在其对应的2D检测框内。\n通俗解释： 想象一个纸箱（3D框），你从相机视角看过去，它的轮廓应该刚好填满照片里的那个矩形（2D框）。如果投影出来的轮廓歪了或小了，说明3D参数（尤其是深度和角度）算错了。\n(3) 分层任务学习 (Hierarchical Task Learning, HTL) 创新点： 针对训练初期参数波动剧烈、几何约束容易失效的问题，HTL 采取“先易后难”的策略。\n逻辑： 随着3D属性预测趋于稳定，逐步增加空间-投影对齐损失的比重，防止早期的错误预测通过几何约束传播，从而确保训练的稳定性。\n3. 主要发现与结论 显著提升： 实验证明，将 SPAN 集成到现有的 SOTA（先进）单目检测模型中，无需在推理阶段增加任何额外模块或计算开销，即可大幅提升 AP（平均精度）。\n几何一致性： 定性分析显示，经过 SPAN 优化的模型生成的3D框在投影视觉上更加自然，解决了以往深度估算与视觉表现不符的问题。\n普适性： 该框架表现出极强的通用性，能无缝适配多种主流的单目3D检测基准模型。\n结果对比 4. 专家客观评价 优点 即插即用： 这是一个基于 Loss（损失函数）层面的优化方案，不改变模型前向计算结构，易于在工业界部署。\n物理直觉强： 抓住了“投影一致性”这一单目视觉的核心几何矛盾，研究逻辑自洽。\n训练稳健： HTL 策略有效解决了复杂几何约束在训练初期易引发梯度爆炸或不收敛的顽疾。\n缺点/局限性 极度依赖2D质量： 投影对齐高度依赖2D检测框的精度，若2D检测受遮挡或光照影响较大，可能会误导3D参数的优化。\n算力成本： 虽然推理无开销，但在训练阶段计算投影对齐（涉及矩阵运算和顶点变换）会增加一定的训练时长。\n5. 后续研究方向 遮挡处理： 探索在物体被严重遮挡、2D框不完整的情况下，如何利用局部特征进行投影对齐。\n多帧协同： 将 SPAN 的空间对齐扩展到视频序列中，利用时间连续性进一步平滑3D框的预测。\n端到端协同： 考虑将 2D 检测器的预测不确定性引入 SPAN，实现动态权重的几何对齐。\n",
+  "wordCount" : "1320",
+  "inLanguage": "zh",
+  "image":"https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/cover.jpg","datePublished": "2026-03-15T19:38:47+08:00",
+  "dateModified": "2026-03-15T13:33:44.676223467Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "zhaoyli's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://zhaoylee.github.io/Blogs/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://zhaoylee.github.io/Blogs/" accesskey="h" title="zhaoyli&#39;s Blog (Alt + H)">zhaoyli&#39;s Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/" title="zhaoyli&#39;s Blog">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/categories/" title="Categories">
+                    <span>分类</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/tags/" title="Tags">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/search/" title="搜索">
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection
+    </h1>
+    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);">📅 发表于 2026-03-15 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/transformer-based/">Transformer-Based</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E5%8D%8F%E5%90%8C%E7%BA%A6%E6%9D%9F/">协同约束</a>, <a href="/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/">3D-2D投影对齐</a></div>
+
+</div>
+  </header> <div class="toc">
+    <details  open>
+        <summary accesskey="c" title="(Alt + C)">
+            <span class="details">目录</span>
+        </summary>
+
+        <div class="inner"><ul>
+                <li>
+                    <a href="#1-%e6%96%87%e7%8c%ae%e8%83%8c%e6%99%af%e4%b8%8e%e7%a0%94%e7%a9%b6%e5%8a%a8%e6%9c%ba" aria-label="1. 文献背景与研究动机">1. 文献背景与研究动机</a></li>
+                <li>
+                    <a href="#%e8%83%8c%e6%99%af%e4%b8%8e%e7%8e%b0%e7%8a%b6" aria-label="背景与现状">背景与现状</a></li>
+                <li>
+                    <a href="#%e6%a0%b8%e5%bf%83%e9%97%ae%e9%a2%98" aria-label="核心问题">核心问题</a></li>
+                <li>
+                    <a href="#2-%e6%a0%b8%e5%bf%83%e6%8a%80%e6%9c%afspan-%e6%a1%86%e6%9e%b6" aria-label="2. 核心技术：SPAN 框架">2. 核心技术：SPAN 框架</a><ul>
+                        
+                <li>
+                    <a href="#1-%e7%a9%ba%e9%97%b4%e7%82%b9%e5%af%b9%e9%bd%90-spatial-point-alignment" aria-label="(1) 空间点对齐 (Spatial Point Alignment)">(1) 空间点对齐 (Spatial Point Alignment)</a></li>
+                <li>
+                    <a href="#2-3d-2d-%e6%8a%95%e5%bd%b1%e5%af%b9%e9%bd%90-3d-2d-projection-alignment" aria-label="(2) 3D-2D 投影对齐 (3D-2D Projection Alignment)">(2) 3D-2D 投影对齐 (3D-2D Projection Alignment)</a></li>
+                <li>
+                    <a href="#3-%e5%88%86%e5%b1%82%e4%bb%bb%e5%8a%a1%e5%ad%a6%e4%b9%a0-hierarchical-task-learning-htl" aria-label="(3) 分层任务学习 (Hierarchical Task Learning, HTL)">(3) 分层任务学习 (Hierarchical Task Learning, HTL)</a></li></ul>
+                </li>
+                <li>
+                    <a href="#3-%e4%b8%bb%e8%a6%81%e5%8f%91%e7%8e%b0%e4%b8%8e%e7%bb%93%e8%ae%ba" aria-label="3. 主要发现与结论">3. 主要发现与结论</a></li>
+                <li>
+                    <a href="#4-%e4%b8%93%e5%ae%b6%e5%ae%a2%e8%a7%82%e8%af%84%e4%bb%b7" aria-label="4. 专家客观评价">4. 专家客观评价</a><ul>
+                        
+                <li>
+                    <a href="#%e4%bc%98%e7%82%b9" aria-label="优点">优点</a></li>
+                <li>
+                    <a href="#%e7%bc%ba%e7%82%b9%e5%b1%80%e9%99%90%e6%80%a7" aria-label="缺点/局限性">缺点/局限性</a></li></ul>
+                </li>
+                <li>
+                    <a href="#5-%e5%90%8e%e7%bb%ad%e7%a0%94%e7%a9%b6%e6%96%b9%e5%90%91" aria-label="5. 后续研究方向">5. 后续研究方向</a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+  <div class="post-content"><hr>
+<blockquote>
+<p><strong>🏛️ 会议/期刊</strong>：CVPR / ICCV / ECCV<br>
+<strong>📅 发表年份</strong>：2026<br>
+<strong>💻 开源代码</strong>：<a href="https://github.com/WYFDUT/SPAN">GitHub 链接</a><br>
+<strong>📄 论文题目</strong>：<a href="https://arxiv.org/pdf/2511.06702">SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection</a></p>
+</blockquote>
+<hr>
+<h2 id="1-文献背景与研究动机">1. 文献背景与研究动机<a hidden class="anchor" aria-hidden="true" href="#1-文献背景与研究动机">#</a></h2>
+<h2 id="背景与现状">背景与现状<a hidden class="anchor" aria-hidden="true" href="#背景与现状">#</a></h2>
+<p>单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。</p>
+<h2 id="核心问题">核心问题<a hidden class="anchor" aria-hidden="true" href="#核心问题">#</a></h2>
+<p>目前主流的方法多采用<strong>解耦预测范式（Decoupled Prediction Paradigm）</strong>：将3D边界框的回归任务拆分为多个独立的分支，分别预测中心点、深度、尺寸和旋转角。</p>
+<ul>
+<li>
+<p><strong>痛点：</strong> 这种策略虽然简化了学习，但忽略了各几何属性之间的<strong>协同约束关系</strong>。</p>
+</li>
+<li>
+<p><strong>后果：</strong> 预测结果往往缺乏几何一致性（如3D框在投影回2D平面时与原物体不匹配），导致定位精度遇到瓶颈。</p>
+</li>
+</ul>
+<hr>
+<figure class="align-center ">
+    <img loading="lazy" src="main.jpg#center" width="80%"/> <figcaption>
+            整体框架图
+        </figcaption>
+</figure>
+
+<hr>
+<h2 id="2-核心技术span-框架">2. 核心技术：SPAN 框架<a hidden class="anchor" aria-hidden="true" href="#2-核心技术span-框架">#</a></h2>
+<p>论文提出了 <strong>SPAN (Spatial-Projection Alignment)</strong>，这是一种可插件式（Plug-and-play）的优化框架，核心包含两大对齐组件和一套训练策略。</p>
+<h3 id="1-空间点对齐-spatial-point-alignment">(1) 空间点对齐 (Spatial Point Alignment)<a hidden class="anchor" aria-hidden="true" href="#1-空间点对齐-spatial-point-alignment">#</a></h3>
+<ul>
+<li>
+<p><strong>原理：</strong> 强制预测的3D边界框与地面真值（Ground-truth）之间存在显式的全局空间约束。</p>
+</li>
+<li>
+<p><strong>作用：</strong> 纠正因解耦回归导致的“空间漂移”。它不是单独看深度或位置，而是将3D框作为一个整体，通过惩罚空间顶点的偏移来保证整体几何形状的正确性。</p>
+</li>
+</ul>
+<h3 id="2-3d-2d-投影对齐-3d-2d-projection-alignment">(2) 3D-2D 投影对齐 (3D-2D Projection Alignment)<a hidden class="anchor" aria-hidden="true" href="#2-3d-2d-投影对齐-3d-2d-projection-alignment">#</a></h3>
+<ul>
+<li>
+<p><strong>原理：</strong> 确保3D框在投影到2D图像平面后，能紧密且准确地嵌套在其对应的2D检测框内。</p>
+</li>
+<li>
+<p><strong>通俗解释：</strong> 想象一个纸箱（3D框），你从相机视角看过去，它的轮廓应该刚好填满照片里的那个矩形（2D框）。如果投影出来的轮廓歪了或小了，说明3D参数（尤其是深度和角度）算错了。</p>
+</li>
+</ul>
+<h3 id="3-分层任务学习-hierarchical-task-learning-htl">(3) 分层任务学习 (Hierarchical Task Learning, HTL)<a hidden class="anchor" aria-hidden="true" href="#3-分层任务学习-hierarchical-task-learning-htl">#</a></h3>
+<ul>
+<li>
+<p><strong>创新点：</strong> 针对训练初期参数波动剧烈、几何约束容易失效的问题，HTL 采取“先易后难”的策略。</p>
+</li>
+<li>
+<p><strong>逻辑：</strong> 随着3D属性预测趋于稳定，逐步增加空间-投影对齐损失的比重，防止早期的错误预测通过几何约束传播，从而确保训练的稳定性。</p>
+</li>
+</ul>
+<hr>
+<h2 id="3-主要发现与结论">3. 主要发现与结论<a hidden class="anchor" aria-hidden="true" href="#3-主要发现与结论">#</a></h2>
+<ul>
+<li>
+<p><strong>显著提升：</strong> 实验证明，将 SPAN 集成到现有的 SOTA（先进）单目检测模型中，无需在推理阶段增加任何额外模块或计算开销，即可大幅提升 AP（平均精度）。</p>
+</li>
+<li>
+<p><strong>几何一致性：</strong> 定性分析显示，经过 SPAN 优化的模型生成的3D框在投影视觉上更加自然，解决了以往深度估算与视觉表现不符的问题。</p>
+</li>
+<li>
+<p><strong>普适性：</strong> 该框架表现出极强的通用性，能无缝适配多种主流的单目3D检测基准模型。</p>
+</li>
+</ul>
+<hr>
+<figure class="align-center ">
+    <img loading="lazy" src="result.jpg#center" width="80%"/> <figcaption>
+            结果对比
+        </figcaption>
+</figure>
+
+<hr>
+<h2 id="4-专家客观评价">4. 专家客观评价<a hidden class="anchor" aria-hidden="true" href="#4-专家客观评价">#</a></h2>
+<h3 id="优点">优点<a hidden class="anchor" aria-hidden="true" href="#优点">#</a></h3>
+<ol>
+<li>
+<p><strong>即插即用：</strong> 这是一个基于 Loss（损失函数）层面的优化方案，不改变模型前向计算结构，易于在工业界部署。</p>
+</li>
+<li>
+<p><strong>物理直觉强：</strong> 抓住了“投影一致性”这一单目视觉的核心几何矛盾，研究逻辑自洽。</p>
+</li>
+<li>
+<p><strong>训练稳健：</strong> HTL 策略有效解决了复杂几何约束在训练初期易引发梯度爆炸或不收敛的顽疾。</p>
+</li>
+</ol>
+<h3 id="缺点局限性">缺点/局限性<a hidden class="anchor" aria-hidden="true" href="#缺点局限性">#</a></h3>
+<ol>
+<li>
+<p><strong>极度依赖2D质量：</strong> 投影对齐高度依赖2D检测框的精度，若2D检测受遮挡或光照影响较大，可能会误导3D参数的优化。</p>
+</li>
+<li>
+<p><strong>算力成本：</strong> 虽然推理无开销，但在训练阶段计算投影对齐（涉及矩阵运算和顶点变换）会增加一定的训练时长。</p>
+</li>
+</ol>
+<hr>
+<h2 id="5-后续研究方向">5. 后续研究方向<a hidden class="anchor" aria-hidden="true" href="#5-后续研究方向">#</a></h2>
+<ul>
+<li>
+<p><strong>遮挡处理：</strong> 探索在物体被严重遮挡、2D框不完整的情况下，如何利用局部特征进行投影对齐。</p>
+</li>
+<li>
+<p><strong>多帧协同：</strong> 将 SPAN 的空间对齐扩展到视频序列中，利用时间连续性进一步平滑3D框的预测。</p>
+</li>
+<li>
+<p><strong>端到端协同：</strong> 考虑将 2D 检测器的预测不确定性引入 SPAN，实现动态权重的几何对齐。</p>
+</li>
+</ul>
+<hr>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://zhaoylee.github.io/Blogs/tags/%E5%8D%8F%E5%90%8C%E7%BA%A6%E6%9D%9F/">协同约束</a></li>
+      <li><a href="https://zhaoylee.github.io/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/">3D-2D投影对齐</a></li>
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>[©2024 zhaoyli&rsquo;s Blog] <a href="https://zhaoylee.github.io/">https://zhaoylee.github.io/</a>)</span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

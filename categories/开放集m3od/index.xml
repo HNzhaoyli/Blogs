@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>开放集M3OD on zhaoyli&#39;s Blog</title>
+    <link>https://zhaoylee.github.io/Blogs/categories/%E5%BC%80%E6%94%BE%E9%9B%86m3od/</link>
+    <description>Recent content in 开放集M3OD on zhaoyli&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>[©2024 zhaoyli&amp;rsquo;s Blog] https://zhaoylee.github.io/)</copyright>
+    <lastBuildDate>Sun, 15 Mar 2026 13:33:44 +0000</lastBuildDate>
+    <atom:link href="https://zhaoylee.github.io/Blogs/categories/%E5%BC%80%E6%94%BE%E9%9B%86m3od/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Open Vocabulary Monocular 3D Object Detection</title>
+      <link>https://zhaoylee.github.io/Blogs/posts/open-vocabulary-based/open-vocabulary-monocular-3d-object-detection/</link>
+      <pubDate>Sun, 15 Mar 2026 21:14:37 +0800</pubDate>
+      <guid>https://zhaoylee.github.io/Blogs/posts/open-vocabulary-based/open-vocabulary-monocular-3d-object-detection/</guid>
+      <description>&lt;hr&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;🏛️ 会议/期刊&lt;/strong&gt;：3DV&lt;br&gt;
+&lt;strong&gt;📅 发表年份&lt;/strong&gt;：2026&lt;br&gt;
+&lt;strong&gt;💻 开源代码&lt;/strong&gt;：&lt;a href=&#34;https://github.com/UVA-Computer-Vision-Lab/ovmono3d&#34;&gt;UVA-Computer-Vision-Lab/ovmono3d&lt;/a&gt;&lt;br&gt;
+&lt;strong&gt;📄 论文题目&lt;/strong&gt;：&lt;a href=&#34;https://arxiv.org/pdf/2411.16833&#34;&gt;Open Vocabulary Monocular 3D Object Detection&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h3 id=&#34;一-背景研究目的与核心问题&#34;&gt;一、 背景、研究目的与核心问题&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;研究背景：&lt;/strong&gt; 传统的单目 3D 目标检测（M3OD）模型都属于“闭集（Closed-set）”学习。这意味着模型只能检测训练集中预先定义好的那几种类别（例如 KITTI 数据集里的车、人、自行车）。但在真实的自动驾驶或机器人场景中，会遇到无数的长尾目标（如遗落的轮胎、奇形怪状的施工路障、甚至是一只突然窜出的动物）。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>时序聚合 on zhaoyli&#39;s Blog</title>
+    <link>https://zhaoylee.github.io/Blogs/tags/%E6%97%B6%E5%BA%8F%E8%81%9A%E5%90%88/</link>
+    <description>Recent content in 时序聚合 on zhaoyli&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>[©2024 zhaoyli&amp;rsquo;s Blog] https://zhaoylee.github.io/)</copyright>
+    <lastBuildDate>Sun, 15 Mar 2026 13:33:44 +0000</lastBuildDate>
+    <atom:link href="https://zhaoylee.github.io/Blogs/tags/%E6%97%B6%E5%BA%8F%E8%81%9A%E5%90%88/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>PLOT: Pseudo-Labeling via Object Tracking for Monocular 3D Object Detection</title>
+      <link>https://zhaoylee.github.io/Blogs/posts/plug_and_play/plot---pseudo-labeling-via-object-tracking-for-monocular-3d-object-detection/</link>
+      <pubDate>Sun, 15 Mar 2026 20:52:51 +0800</pubDate>
+      <guid>https://zhaoylee.github.io/Blogs/posts/plug_and_play/plot---pseudo-labeling-via-object-tracking-for-monocular-3d-object-detection/</guid>
+      <description>&lt;hr&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;🏛️ 会议/期刊&lt;/strong&gt;：ICLR&lt;br&gt;
+&lt;strong&gt;📅 发表年份&lt;/strong&gt;：2026&lt;br&gt;
+&lt;strong&gt;💻 开源代码&lt;/strong&gt;：&lt;a href=&#34;%E5%A1%AB%E5%86%99%E4%BD%A0%E7%9A%84URL&#34;&gt;无&lt;/a&gt;&lt;br&gt;
+&lt;strong&gt;📄 论文题目&lt;/strong&gt;：&lt;a href=&#34;https://openreview.net/pdf?id=3knS4J9isg&#34;&gt;PLOT: Pseudo-Labeling via Object Tracking for Monocular 3D Object Detection&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h3 id=&#34;一-背景研究目的与核心问题&#34;&gt;一、 背景、研究目的与核心问题&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;strong&gt;研究背景：&lt;/strong&gt; 单目 3D 目标检测模型极度“吃数据”。然而，人工标注 3D 边界框极其昂贵且耗时，导致目前带 3D 标签的数据集规模很小，严重限制了模型的泛化能力。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

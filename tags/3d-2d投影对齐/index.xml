@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>3D-2D投影对齐 on zhaoyli&#39;s Blog</title>
+    <link>https://zhaoylee.github.io/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/</link>
+    <description>Recent content in 3D-2D投影对齐 on zhaoyli&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>[©2024 zhaoyli&amp;rsquo;s Blog] https://zhaoylee.github.io/)</copyright>
+    <lastBuildDate>Sun, 15 Mar 2026 13:33:44 +0000</lastBuildDate>
+    <atom:link href="https://zhaoylee.github.io/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection</title>
+      <link>https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/</link>
+      <pubDate>Sun, 15 Mar 2026 19:38:47 +0800</pubDate>
+      <guid>https://zhaoylee.github.io/Blogs/posts/plug_and_play/span--spatial-projection-alignment-for-monocular-3d-object-detection/</guid>
+      <description>&lt;hr&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;🏛️ 会议/期刊&lt;/strong&gt;：CVPR / ICCV / ECCV&lt;br&gt;
+&lt;strong&gt;📅 发表年份&lt;/strong&gt;：2026&lt;br&gt;
+&lt;strong&gt;💻 开源代码&lt;/strong&gt;：&lt;a href=&#34;https://github.com/WYFDUT/SPAN&#34;&gt;GitHub 链接&lt;/a&gt;&lt;br&gt;
+&lt;strong&gt;📄 论文题目&lt;/strong&gt;：&lt;a href=&#34;https://arxiv.org/pdf/2511.06702&#34;&gt;SPAN: Spatial-Projection Alignment for Monocular 3D Object Detection&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;1-文献背景与研究动机&#34;&gt;1. 文献背景与研究动机&lt;/h2&gt;
+&lt;h2 id=&#34;背景与现状&#34;&gt;背景与现状&lt;/h2&gt;
+&lt;p&gt;单目3D目标检测（Monocular 3D Object Detection）是自动驾驶和机器人视觉中的核心任务，旨在仅通过单张RGB图像预测物体的3D边界框。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
