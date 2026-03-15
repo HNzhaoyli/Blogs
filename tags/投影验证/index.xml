@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>投影验证 on zhaoyli&#39;s Blog</title>
+    <link>https://zhaoylee.github.io/Blogs/tags/%E6%8A%95%E5%BD%B1%E9%AA%8C%E8%AF%81/</link>
+    <description>Recent content in 投影验证 on zhaoyli&#39;s Blog</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <copyright>[©2024 zhaoyli&amp;rsquo;s Blog] https://zhaoylee.github.io/)</copyright>
+    <lastBuildDate>Sun, 15 Mar 2026 14:49:24 +0000</lastBuildDate>
+    <atom:link href="https://zhaoylee.github.io/Blogs/tags/%E6%8A%95%E5%BD%B1%E9%AA%8C%E8%AF%81/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>StreamPETR-QAF2D：Enhancing 3D Object Detection with 2D Detection-Guided Query Anchors</title>
+      <link>https://zhaoylee.github.io/Blogs/posts/plug_and_play/streampetr-qaf2d--enhancing-3d-object-detection-with-2d-detection-guided-query-anchors/</link>
+      <pubDate>Sun, 15 Mar 2026 21:59:16 +0800</pubDate>
+      <guid>https://zhaoylee.github.io/Blogs/posts/plug_and_play/streampetr-qaf2d--enhancing-3d-object-detection-with-2d-detection-guided-query-anchors/</guid>
+      <description>&lt;hr&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;🏛️ 会议/期刊&lt;/strong&gt;：CVPR&lt;br&gt;
+&lt;strong&gt;📅 发表年份&lt;/strong&gt;：2024&lt;br&gt;
+&lt;strong&gt;💻 开源代码&lt;/strong&gt;：&lt;a href=&#34;https://github.com/nullmax-vision/QAF2D&#34;&gt;nullmax-vision/QAF2D-CVPR 2024&lt;/a&gt;&lt;br&gt;
+&lt;strong&gt;📄 论文题目&lt;/strong&gt;：&lt;a href=&#34;https://arxiv.org/pdf/2403.06093&#34;&gt;Enhancing 3D Object Detection with 2D Detection-Guided Query Anchors&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;hr&gt;
+&lt;p&gt;这篇发表于 CVPR 2024 的论文 &lt;strong&gt;《Enhancing 3D Object Detection with 2D Detection-Guided Query Anchors》(简称 QAF2D)&lt;/strong&gt; 极具工程实用价值。它没有死磕 3D 空间中的特征提取瓶颈，而是打出了一套极其聪明的“降维组合拳”，巧妙地利用成熟的 2D 视觉技术来为 3D 检测器“引路”。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
