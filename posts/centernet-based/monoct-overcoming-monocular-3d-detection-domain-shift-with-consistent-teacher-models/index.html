@@ -19,7 +19,7 @@
 (这篇论文用什么方法，解决了什么问题，达到了什么效果)
 MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半监督自适应框架，通过在目标域（Target Domain）引入伪标签一致性约束，有效解决了单目 3D 检测在不同数据集间迁移时的深度估计偏差问题。">
 <meta name="author" content="">
-<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
+<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
 <link crossorigin="anonymous" href="/Blogs/assets/css/stylesheet.42e47b53807f8ae26c8c66463d90a62b9df297c5745fb962654b1fb0396e6f0c.css" integrity="sha256-QuR7U4B/iuJsjGZGPZCmK53yl8V0X7liZUsfsDlubww=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://zhaoylee.github.io/Blogs/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://zhaoylee.github.io/Blogs/favicon-16x16.png">
@@ -28,7 +28,7 @@ MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半�
 <link rel="mask-icon" href="https://zhaoylee.github.io/Blogs/safari-pinned-tab.svg">
 <meta name="theme-color" content="#2e2e33">
 <meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
+<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
 <noscript>
     <style>
         #theme-toggle,
@@ -119,7 +119,7 @@ code.has-jax {
     border: inherit;
     color: #515151;
 }
-</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
+</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/">
   <meta property="og:site_name" content="zhaoyli&#39;s Blog">
   <meta property="og:title" content="MonoCT: Overcoming Monocular 3D Detection Domain Shift with Consistent Teacher Models">
   <meta property="og:description" content="🏛️ 会议/期刊：ICRA
@@ -132,14 +132,14 @@ MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半�
   <meta property="og:type" content="article">
     <meta property="article:section" content="posts">
     <meta property="article:published_time" content="2026-03-12T10:25:13+08:00">
-    <meta property="article:modified_time" content="2026-03-15T11:22:56+00:00">
+    <meta property="article:modified_time" content="2026-03-15T11:24:41+00:00">
     <meta property="article:tag" content="车载、路边、无人机">
     <meta property="article:tag" content="额外的模型">
     <meta property="article:tag" content="多深度集成">
     <meta property="article:tag" content="无监督">
-    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg">
+    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg">
+<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg">
   <meta name="twitter:title" content="MonoCT: Overcoming Monocular 3D Detection Domain Shift with Consistent Teacher Models">
   <meta name="twitter:description" content="🏛️ 会议/期刊：ICRA
 📅 发表年份：2025
@@ -164,13 +164,13 @@ MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半�
       "@type": "ListItem",
       "position":  2 ,
       "name": "",
-      "item": "https://zhaoylee.github.io/Blogs/posts/transformer-based/"
+      "item": "https://zhaoylee.github.io/Blogs/posts/centernet-based/"
     }, 
     {
       "@type": "ListItem",
       "position":  3 ,
       "name": "MonoCT: Overcoming Monocular 3D Detection Domain Shift with Consistent Teacher Models",
-      "item": "https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/"
+      "item": "https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/"
     }
   ]
 }
@@ -188,11 +188,11 @@ MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半�
   "articleBody": " 🏛️ 会议/期刊：ICRA\n📅 发表年份：2025\n💻 开源代码：GitHub 链接\n📄 论文题目：MonoCT: Overcoming Monocular 3D Detection Domain Shift with Consistent Teacher Models\n0. 一句话总结 (TL;DR) (这篇论文用什么方法，解决了什么问题，达到了什么效果)\nMonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半监督自适应框架，通过在目标域（Target Domain）引入伪标签一致性约束，有效解决了单目 3D 检测在不同数据集间迁移时的深度估计偏差问题。\n1. 动机与问题 (Motivation) (现有的单目3D检测有什么痛点？)\n痛点：单目 3D 检测高度依赖相机的内参和场景布局。当模型从一个城市（源域）迁移到另一个城市（目标域）时，由于路面坡度、相机高度、物体尺寸分布的差异，会导致 3D 属性（尤其是深度）预估出现巨大偏差。\n局限：现有的 UDA（非监督领域自适应）方法多关注 2D 特征对齐，但在 3D 空间中，微小的像素偏移就会导致巨大的 3D 框漂移。\nMonoCT 整体框架图 2. 核心方法 (Method) (具体怎么做的？比如额外辅助模型是怎么引入的？数据增强的具体流程是什么？)\nMonoCT 的核心在于“教师-学生（Teacher-Student）”架构的升级版：\nConsistent Teacher (CT) 模块：\n为了防止教师模型产生错误的伪标签（Pseudo-labels），MonoCT 引入了一致性正则化。\n它要求模型在面对同一个物体的不同增强版本（如水平翻转、尺度缩放）时，输出的 3D 属性必须保持几何上的一致性。\n3D 几何约束头 (Geometry-aware Head)：\n模型利用 2D/3D 几何投影关系（Height-to-Depth）作为辅助，通过已知的相机内参反向校验深度预测的合理性。 自监督深度增强：\n在目标域（无标注数据）上，通过对比教师和学生模型预测的物体中心点偏移，来精细化调整物体在 BEV（鸟瞰图）下的位置。 3. 实验与启发 (Experiments \u0026 Takeaways) (在 KITTI 上涨点了多少？对我自己的研究有什么可借鉴的？)\n效果：在 KITTI → Waymo 的迁移实验中表现极其强悍。尤其是在跨相机参数的情况下，精度提升显著。\n启发：\n深度是关键：单目迁移的核心不是对齐特征图，而是校准深度。\n伪标签质量：在你的研究中（如 MonoMGS），如果也面临数据不足，可以借鉴这种“一致性教师”的思想，利用未标注数据生成的伪标签进行半监督预训练。\nBEV 投影：论文再次证明了在 BEV 空间进行约束比在图像平面约束更有效。\n结果对比 ",
   "wordCount" : "911",
   "inLanguage": "zh",
-  "image":"https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg","datePublished": "2026-03-12T10:25:13+08:00",
-  "dateModified": "2026-03-15T11:22:56.509739118Z",
+  "image":"https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/cover.jpg","datePublished": "2026-03-12T10:25:13+08:00",
+  "dateModified": "2026-03-15T11:24:41.935646706Z",
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": "https://zhaoylee.github.io/Blogs/posts/transformer-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/"
+    "@id": "https://zhaoylee.github.io/Blogs/posts/centernet-based/monoct-overcoming-monocular-3d-detection-domain-shift-with-consistent-teacher-models/"
   },
   "publisher": {
     "@type": "Organization",
@@ -275,7 +275,7 @@ MonoCT 提出了一种基于一致性教师模型（Consistent Teacher）的半�
     <h1 class="post-title entry-hint-parent">
       MonoCT: Overcoming Monocular 3D Detection Domain Shift with Consistent Teacher Models
     </h1>
-    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);"><span style='color: #e9546b; font-weight: bold;'>📌 置顶</span> &nbsp;|&nbsp; 📅 发表于 2026-03-12 &nbsp;|&nbsp; 🕒 更新于 2026-03-15 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/%E5%A4%9A%E8%A7%86%E8%A7%92%E4%B8%8B%E7%9A%84mono3d/">多视角下的Mono3D</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E8%BD%A6%E8%BD%BD%E8%B7%AF%E8%BE%B9%E6%97%A0%E4%BA%BA%E6%9C%BA/">车载、路边、无人机</a>, <a href="/Blogs/tags/%E9%A2%9D%E5%A4%96%E7%9A%84%E6%A8%A1%E5%9E%8B/">额外的模型</a>, <a href="/Blogs/tags/%E5%A4%9A%E6%B7%B1%E5%BA%A6%E9%9B%86%E6%88%90/">多深度集成</a>, <a href="/Blogs/tags/%E6%97%A0%E7%9B%91%E7%9D%A3/">无监督</a></div>
+    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);"><span style='color: #e9546b; font-weight: bold;'>📌 置顶</span> &nbsp;|&nbsp; 📅 发表于 2026-03-12 &nbsp;|&nbsp; 🕒 更新于 2026-03-15 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/centernet-based/">CenterNet-Based</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E8%BD%A6%E8%BD%BD%E8%B7%AF%E8%BE%B9%E6%97%A0%E4%BA%BA%E6%9C%BA/">车载、路边、无人机</a>, <a href="/Blogs/tags/%E9%A2%9D%E5%A4%96%E7%9A%84%E6%A8%A1%E5%9E%8B/">额外的模型</a>, <a href="/Blogs/tags/%E5%A4%9A%E6%B7%B1%E5%BA%A6%E9%9B%86%E6%88%90/">多深度集成</a>, <a href="/Blogs/tags/%E6%97%A0%E7%9B%91%E7%9D%A3/">无监督</a></div>
 
 </div>
   </header> <div class="toc">
