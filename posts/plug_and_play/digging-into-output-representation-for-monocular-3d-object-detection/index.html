@@ -18,7 +18,7 @@
 0. 一句话总结 (TL;DR)
 (这篇论文用什么方法，解决了什么问题，达到了什么效果)">
 <meta name="author" content="">
-<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/">
+<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/">
 <link crossorigin="anonymous" href="/Blogs/assets/css/stylesheet.42e47b53807f8ae26c8c66463d90a62b9df297c5745fb962654b1fb0396e6f0c.css" integrity="sha256-QuR7U4B/iuJsjGZGPZCmK53yl8V0X7liZUsfsDlubww=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://zhaoylee.github.io/Blogs/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://zhaoylee.github.io/Blogs/favicon-16x16.png">
@@ -27,7 +27,7 @@
 <link rel="mask-icon" href="https://zhaoylee.github.io/Blogs/safari-pinned-tab.svg">
 <meta name="theme-color" content="#2e2e33">
 <meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/">
+<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/">
 <noscript>
     <style>
         #theme-toggle,
@@ -118,7 +118,7 @@ code.has-jax {
     border: inherit;
     color: #515151;
 }
-</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/">
+</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/">
   <meta property="og:site_name" content="zhaoyli&#39;s Blog">
   <meta property="og:title" content="DIGGING INTO OUTPUT REPRESENTATION FOR MONOCULAR 3D OBJECT DETECTION">
   <meta property="og:description" content="🏛️ 会议/期刊：ICLR
@@ -130,13 +130,13 @@ code.has-jax {
   <meta property="og:type" content="article">
     <meta property="article:section" content="posts">
     <meta property="article:published_time" content="2026-03-13T15:27:43+08:00">
-    <meta property="article:modified_time" content="2026-03-13T14:56:37+00:00">
+    <meta property="article:modified_time" content="2026-03-15T11:22:56+00:00">
     <meta property="article:tag" content="一对多">
     <meta property="article:tag" content="深度采样">
     <meta property="article:tag" content="概率采样">
-    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg">
+    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg">
+<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg">
   <meta name="twitter:title" content="DIGGING INTO OUTPUT REPRESENTATION FOR MONOCULAR 3D OBJECT DETECTION">
   <meta name="twitter:description" content="🏛️ 会议/期刊：ICLR
 📅 发表年份：2022
@@ -160,13 +160,13 @@ code.has-jax {
       "@type": "ListItem",
       "position":  2 ,
       "name": "",
-      "item": "https://zhaoylee.github.io/Blogs/posts/data_aug/"
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/"
     }, 
     {
       "@type": "ListItem",
       "position":  3 ,
       "name": "DIGGING INTO OUTPUT REPRESENTATION FOR MONOCULAR 3D OBJECT DETECTION",
-      "item": "https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/"
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/"
     }
   ]
 }
@@ -184,11 +184,11 @@ code.has-jax {
   "articleBody": " 🏛️ 会议/期刊：ICLR\n📅 发表年份：2022\n💻 开源代码：GitHub 链接\n📄 论文题目：DIGGING INTO OUTPUT REPRESENTATION FOR MONOCULAR 3D OBJECT DETECTION\n0. 一句话总结 (TL;DR) (这篇论文用什么方法，解决了什么问题，达到了什么效果)\n这篇论文提出将单目3D检测的输出形式从“单一且固定的离散3D边界框”重新构建为“基于深度的连续空间概率分布”。它解决了一张2D图像向3D推理时由于“维度鸿沟（Dimension Gap）”带来的深度估计极度不确定的问题。通过这种不确定性建模与沿深度的多次采样，在不改变原有网络架构的前提下，使得 12 个当时的 SOTA 模型在 KITTI 数据集上的 Average Precision (AP) 获得了约 20% 的惊人相对提升。\n1. 动机与问题 (Motivation) (现有的单目3D检测有什么痛点？)\n目前的单目3D检测面临一个天然的物理限制：维度鸿沟 (Dimension Gap)。\n信息不对等导致误差放大： 模型的输入是低维的（2D像素），但需要输出高维信息（3D坐标和体积）。这种缺失深度的病态设定，导致深度估计的误差存在一个极高的理论下界，并且这个误差会随着物体距离的增加呈二次方或指数级急剧放大。\n现有表示方法过于“武断”： 绝大多数现有方法（包括之前的 SOTA）在输出时，都只给出一个绝对离散的、确定的 3D 预测框。但在深度极度不确定的情况下（比如 60 米外的车），给出一个“死板”的绝对坐标是非常不合理的，它完全掩盖了预测结果本身包含的巨大方差。\n整体框架图 2. 核心方法 (Method) (具体怎么做的？比如额外辅助模型是怎么引入的？数据增强的具体流程是什么？)\n这篇论文的方法非常轻量，它完全没有引入庞大的额外辅助网络，也没有设计复杂的数据增强流程，而是纯粹在**输出端（Output Representation）**的后处理上做文章，具体分为两步：\n将离散输出转化为概率分布 (Distribution Transformation)： 作者将原本预测出的单一深度值，转换成一个服从正态分布的“概率云”。距离相机越远的物体，其对应的正态分布的标准差（方差）就越大，以此来数学化地表达“距离越远越测不准”的物理直觉。 2.\n基于分布的密集采样 (Sampling Mechanism)： 在得到这个空间概率分布后，模型不再只输出那唯一的预测框。相反，它会沿着深度方向，根据概率分布进行多次采样，生成一系列附带不同置信度（Confidence-aware）的候选预测框。这就好比撒网，用多个带有概率的假设去覆盖真实的物体位置。\n3. 实验与启发 (Experiments \u0026 Takeaways) (在 KITTI 上涨点了多少？对我自己的研究有什么可借鉴的？)\n效果极度显著。作者将这一输出表示方法作为“即插即用”的模块套用在 12 个单目3D探测器上，在推理耗时增加极小的情况下，使得它们的平均精度（AP）持续且稳定地获得了约 20% 的相对提升。\n研究借鉴意义 (Takeaways)：\n不确定性建模 (Uncertainty Modeling) 是个绝佳的切入点： 在单目这种先天缺乏深度信息的任务中，不要强求模型输出绝对精准的回归值。学会让模型预测出“它的不确定度（方差）”，并利用这种不确定度来指导生成更多的假设或参与 Loss 的加权，是一种非常有价值的研究思路。\n警惕“数值技巧 (Numerical Trick)”与评测机制的博弈： 严格来说，这篇论文更像是一个极其聪明的数值技巧。它利用了多点采样来“暴力覆盖”真实框，从而在 KITTI 的 AP 计算规则下大幅提高了 Recall 从而刷高分数。在后续的研究中，这种思路可以借鉴作为提分手段，但在写 Motivation 时，必须要自圆其说（例如解释清楚这些大量重叠的候选框在自动驾驶真实的下游 Tracking 模块中该如何被过滤和使用），否则容易受到 Reviewer 的质疑。\n结果对比 ",
   "wordCount" : "1390",
   "inLanguage": "zh",
-  "image":"https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg","datePublished": "2026-03-13T15:27:43+08:00",
-  "dateModified": "2026-03-13T14:56:37.529520865Z",
+  "image":"https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/cover.jpg","datePublished": "2026-03-13T15:27:43+08:00",
+  "dateModified": "2026-03-15T11:22:56.507384877Z",
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": "https://zhaoylee.github.io/Blogs/posts/data_aug/digging-into-output-representation-for-monocular-3d-object-detection/"
+    "@id": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/digging-into-output-representation-for-monocular-3d-object-detection/"
   },
   "publisher": {
     "@type": "Organization",
@@ -277,7 +277,7 @@ code.has-jax {
         </svg>
       </span>
     </h1>
-    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);">📅 发表于 2026-03-13 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/%E5%90%8E%E5%A4%84%E7%90%86/">后处理</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E4%B8%80%E5%AF%B9%E5%A4%9A/">一对多</a>, <a href="/Blogs/tags/%E6%B7%B1%E5%BA%A6%E9%87%87%E6%A0%B7/">深度采样</a>, <a href="/Blogs/tags/%E6%A6%82%E7%8E%87%E9%87%87%E6%A0%B7/">概率采样</a></div>
+    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);">📅 发表于 2026-03-13 &nbsp;|&nbsp; 🕒 更新于 2026-03-15 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/%E5%8D%B3%E6%8F%92%E5%8D%B3%E7%94%A8%E5%9E%8B/">即插即用型</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E4%B8%80%E5%AF%B9%E5%A4%9A/">一对多</a>, <a href="/Blogs/tags/%E6%B7%B1%E5%BA%A6%E9%87%87%E6%A0%B7/">深度采样</a>, <a href="/Blogs/tags/%E6%A6%82%E7%8E%87%E9%87%87%E6%A0%B7/">概率采样</a></div>
 
 </div>
   </header> <div class="toc">
