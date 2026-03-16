@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>OCM3D: Object-Centric Monocular 3D Object Detection | zhaoyli&#39;s Blog</title>
+<meta name="keywords" content="置信度解耦, 3D-2D投影对齐, 投影验证">
+<meta name="description" content="
+
+🏛️ 会议/期刊：arxiv
+📅 发表年份：2021
+💻 开源代码：OBMO_GUPNet
+📄 论文题目：OCM3D: Object-Centric Monocular 3D Object Detection
+
+
+1. 文献背景、研究目的与核心问题
+
+
+研究背景：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。">
+<meta name="author" content="">
+<link rel="canonical" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/">
+<link crossorigin="anonymous" href="/Blogs/assets/css/stylesheet.f832d907e146579cc59cc67740952d7e359d671cc75e0d135ab2ef48d4681ecd.css" integrity="sha256-&#43;DLZB&#43;FGV5zFnMZ3QJUtfjWdZxzHXg0TWrLvSNRoHs0=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://zhaoylee.github.io/Blogs/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://zhaoylee.github.io/Blogs/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://zhaoylee.github.io/Blogs/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://zhaoylee.github.io/Blogs/apple-touch-icon.png">
+<link rel="mask-icon" href="https://zhaoylee.github.io/Blogs/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            .list::-webkit-scrollbar-thumb {
+                border-color: var(--code-bg);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+
+<script type="text/javascript"
+        async
+        src="https://cdn.bootcss.com/mathjax/2.7.3/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+MathJax.Hub.Config({
+  tex2jax: {
+    inlineMath: [['$','$'], ['\\(','\\)']],
+    displayMath: [['$$','$$'], ['\[\[','\]\]']],
+    processEscapes: true,
+    processEnvironments: true,
+    skipTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+    TeX: { equationNumbers: { autoNumber: "AMS" },
+         extensions: ["AMSmath.js", "AMSsymbols.js"] }
+  }
+});
+
+MathJax.Hub.Queue(function() {
+    
+    
+    
+    var all = MathJax.Hub.getAllJax(), i;
+    for(i = 0; i < all.length; i += 1) {
+        all[i].SourceElement().parentNode.className += ' has-jax';
+    }
+});
+</script>
+
+<style>
+code.has-jax {
+    font: inherit;
+    font-size: 100%;
+    background: inherit;
+    border: inherit;
+    color: #515151;
+}
+</style><meta property="og:url" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/">
+  <meta property="og:site_name" content="zhaoyli&#39;s Blog">
+  <meta property="og:title" content="OCM3D: Object-Centric Monocular 3D Object Detection">
+  <meta property="og:description" content="🏛️ 会议/期刊：arxiv
+📅 发表年份：2021
+💻 开源代码：OBMO_GUPNet
+📄 论文题目：OCM3D: Object-Centric Monocular 3D Object Detection
+1. 文献背景、研究目的与核心问题 研究背景：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-03-16T09:12:18+08:00">
+    <meta property="article:modified_time" content="2026-03-16T01:33:55+00:00">
+    <meta property="article:tag" content="置信度解耦">
+    <meta property="article:tag" content="3D-2D投影对齐">
+    <meta property="article:tag" content="投影验证">
+    <meta property="og:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/cover.jpg">
+  <meta name="twitter:title" content="OCM3D: Object-Centric Monocular 3D Object Detection">
+  <meta name="twitter:description" content="🏛️ 会议/期刊：arxiv
+📅 发表年份：2021
+💻 开源代码：OBMO_GUPNet
+📄 论文题目：OCM3D: Object-Centric Monocular 3D Object Detection
+1. 文献背景、研究目的与核心问题 研究背景：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://zhaoylee.github.io/Blogs/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "",
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  3 ,
+      "name": "OCM3D: Object-Centric Monocular 3D Object Detection",
+      "item": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "OCM3D: Object-Centric Monocular 3D Object Detection",
+  "name": "OCM3D: Object-Centric Monocular 3D Object Detection",
+  "description": " 🏛️ 会议/期刊：arxiv\n📅 发表年份：2021\n💻 开源代码：OBMO_GUPNet\n📄 论文题目：OCM3D: Object-Centric Monocular 3D Object Detection\n1. 文献背景、研究目的与核心问题 研究背景：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。\n",
+  "keywords": [
+    "置信度解耦", "3D-2D投影对齐", "投影验证"
+  ],
+  "articleBody": " 🏛️ 会议/期刊：arxiv\n📅 发表年份：2021\n💻 开源代码：OBMO_GUPNet\n📄 论文题目：OCM3D: Object-Centric Monocular 3D Object Detection\n1. 文献背景、研究目的与核心问题 研究背景：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。\n研究目的：提出一种以物体为中心（Object-Centric）的单目 3D 检测框架（OCM3D），通过局部自适应表示来过滤噪声并精确定位。\n核心痛点：对于基于 2D 检测器的 3D 方法，网络很难在没有显式标签的情况下学习到真正的“3D 置信度”。很多模型直接将 2D 框的置信度照搬为 3D 置信度，导致模型对那些“2D 识别准确，但 3D 深度预测错误”的样本过度自信。\n2. 研究方法、关键数据与主要发现 自适应体素表示（Adaptive Voxel Representation）：有别于在全局场景中构建体素，OCM3D 直接在每个物体的 2D 候选框（Proposal）上构建局部体素。体素的尺寸由 3D 点的空间分布自适应决定，从而有效地将带有严重噪声的伪点云组织起来。\n局部特征提取：摒弃了从整张图或全局点云中提取方向特征的做法，转而通过调整尺寸的图像块（Image Patch）提取局部 RoI 信息，排除了背景干扰。\n主要发现：在 KITTI 数据集上，该方法大幅超越了当时的技术基准，证明了抛弃全局盲目回归，转而采用“以物体为中心”的局部几何建模能显著提升定位的鲁棒性。\n整体框架图 3. 核心概念剖析：3.4 节 (Decomposed 3D Detection Confidence) 这是论文提升检测指标的最核心机制之一。在自动驾驶中，网络输出的“得分”直接影响非极大值抑制（NMS）和最终决策。如果借用 2D 置信度，即使系统 100% 确认画面里有一辆车，也无法保证它估算的 3D 距离是准确的。\n为此，作者提出将最终的 3D 置信度 $C_{3D}$ 解耦（Decompose） 为两个独立的部分：\n2D 检测置信度 ($C_{2D}$)：这代表模型在图像平面上识别该物体的确定性（比如有多大把握确认这是一个行人或一辆车）。这可以直接从 2D 检测头获取。\n2D 到 3D 的提升难度 (Lifting Hardness)：这代表从 2D 平面推导到 3D 立体空间的几何契合度。\n通俗解释：\n想象你隔着窗户（2D 图像平面）看着外面的一辆车，需要推测它的真实立体尺寸和距离（3D 边界框）。\n首先，你很确定眼前是一辆车，所以 $C_{2D}$ 得分很高。\n接着，你在脑海中构建了一个带有距离的 3D 立体车辆模型，并把它透视投影回窗户玻璃上。\n一致性验证：如果这个玻璃上的“3D 投影框”与你肉眼看到的“真实 2D 轮廓”严丝合缝，说明你的 3D 推理在物理几何上是高度自洽的（Lifting Hardness 低，几何得分高）；如果投影出现了严重的边缘错位，说明你的深度或姿态预测出了偏差，此时无论 2D 识别多自信，整体的 3D 置信度 $C_{3D}$ 都必须受到惩罚并降低。\n4. 客观评价与未来研究方向 优点：\n抗噪性强：以物体为中心的局部体素化，巧妙避开了单目深度估计在背景和远景处产生的灾难性噪声。\n物理可解释性高：置信度解耦的设计赋予了网络显式的几何约束，使得输出分数能真实反映 3D 定位质量，有效减少了高分误报（False Positives）。\n缺点：\n强依赖 2D 检测质量：由于后续的所有 3D 构建和置信度计算都基于 2D 框，一旦 2D 框因为遮挡出现截断或像素级漂移，误差会被直接放大到 3D 预测中。\n缺乏全局视野：纯粹的“以物体为中心”割裂了场景中物体与物体、物体与环境之间的相对关系。\n后续研究方向探讨：\n引入场景拓扑正则化 (Scene Topological Regularization)：单靠单体对象的 2D-3D 投影一致性仍显单薄。可以探索引入场景中多个目标之间的拓扑关系进行正则化约束，从全局的视角校准局部深度，弥补 Object-Centric 带来的视野局限。\n多粒度特征恢复 (Multi-Granularity Feature Restoration)：针对局部 RoI 中由于遮挡导致的语义丢失，可以在特征层面进行不同粒度（从粗略轮廓到细粒度纹理）的特征恢复，以提升复杂场景下的检测精度。\n结果对比 ",
+  "wordCount" : "1614",
+  "inLanguage": "zh",
+  "image":"https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/cover.jpg","datePublished": "2026-03-16T09:12:18+08:00",
+  "dateModified": "2026-03-16T01:33:55.056345764Z",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://zhaoylee.github.io/Blogs/posts/plug_and_play/ocm3d--object-centric-monocular-3d-object-detection/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "zhaoyli's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://zhaoylee.github.io/Blogs/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://zhaoylee.github.io/Blogs/" accesskey="h" title="zhaoyli&#39;s Blog (Alt + H)">zhaoyli&#39;s Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/" title="zhaoyli&#39;s Blog">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/categories/" title="Categories">
+                    <span>分类</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/tags/" title="Tags">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/search/" title="搜索">
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://zhaoylee.github.io/Blogs/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      OCM3D: Object-Centric Monocular 3D Object Detection
+    </h1>
+    <div class="post-meta"><div class="custom-post-meta" style="font-size: 0.9em; color: var(--secondary);">📅 发表于 2026-03-16 &nbsp;|&nbsp; 📁 <a href="/Blogs/categories/centernet-based/">CenterNet-Based</a>, <a href="/Blogs/categories/%E5%8D%B3%E6%8F%92%E5%8D%B3%E7%94%A8%E5%9E%8B/">即插即用型</a> &nbsp;|&nbsp; 🏷️ <a href="/Blogs/tags/%E7%BD%AE%E4%BF%A1%E5%BA%A6%E8%A7%A3%E8%80%A6/">置信度解耦</a>, <a href="/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/">3D-2D投影对齐</a>, <a href="/Blogs/tags/%E6%8A%95%E5%BD%B1%E9%AA%8C%E8%AF%81/">投影验证</a></div>
+
+</div>
+  </header> <div class="toc">
+    <details  open>
+        <summary accesskey="c" title="(Alt + C)">
+            <span class="details">目录</span>
+        </summary>
+
+        <div class="inner"><ul>
+                <li>
+                    <a href="#1-%e6%96%87%e7%8c%ae%e8%83%8c%e6%99%af%e7%a0%94%e7%a9%b6%e7%9b%ae%e7%9a%84%e4%b8%8e%e6%a0%b8%e5%bf%83%e9%97%ae%e9%a2%98" aria-label="1. 文献背景、研究目的与核心问题">1. 文献背景、研究目的与核心问题</a></li>
+                <li>
+                    <a href="#2-%e7%a0%94%e7%a9%b6%e6%96%b9%e6%b3%95%e5%85%b3%e9%94%ae%e6%95%b0%e6%8d%ae%e4%b8%8e%e4%b8%bb%e8%a6%81%e5%8f%91%e7%8e%b0" aria-label="2. 研究方法、关键数据与主要发现">2. 研究方法、关键数据与主要发现</a></li>
+                <li>
+                    <a href="#3-%e6%a0%b8%e5%bf%83%e6%a6%82%e5%bf%b5%e5%89%96%e6%9e%9034-%e8%8a%82-decomposed-3d-detection-confidence" aria-label="3. 核心概念剖析：3.4 节 (Decomposed 3D Detection Confidence)">3. 核心概念剖析：3.4 节 (Decomposed 3D Detection Confidence)</a></li>
+                <li>
+                    <a href="#4-%e5%ae%a2%e8%a7%82%e8%af%84%e4%bb%b7%e4%b8%8e%e6%9c%aa%e6%9d%a5%e7%a0%94%e7%a9%b6%e6%96%b9%e5%90%91" aria-label="4. 客观评价与未来研究方向">4. 客观评价与未来研究方向</a>
+                </li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+  <div class="post-content"><hr>
+<blockquote>
+<p><strong>🏛️ 会议/期刊</strong>：arxiv<br>
+<strong>📅 发表年份</strong>：2021<br>
+<strong>💻 开源代码</strong>：<a href="https://github.com/mrsempress/OBMO_GUPNet/blob/main/tools/offline_OBMO.py">OBMO_GUPNet</a><br>
+<strong>📄 论文题目</strong>：<a href="https://arxiv.org/pdf/2104.06041">OCM3D: Object-Centric Monocular 3D Object Detection</a></p>
+</blockquote>
+<hr>
+<h3 id="1-文献背景研究目的与核心问题">1. 文献背景、研究目的与核心问题<a hidden class="anchor" aria-hidden="true" href="#1-文献背景研究目的与核心问题">#</a></h3>
+<ul>
+<li>
+<p><strong>研究背景</strong>：单目 3D 目标检测（Monocular 3D Object Detection）是一个高度病态（ill-posed）的问题。主流方法通常依赖纯图像或将其转化为伪激光雷达（Pseudo-LiDAR）点云。然而，前者难以捕捉像素间的 3D 空间几何关系，后者则受困于单目深度估计带来的巨大点云噪声。</p>
+</li>
+<li>
+<p><strong>研究目的</strong>：提出一种以物体为中心（Object-Centric）的单目 3D 检测框架（OCM3D），通过局部自适应表示来过滤噪声并精确定位。</p>
+</li>
+<li>
+<p><strong>核心痛点</strong>：对于基于 2D 检测器的 3D 方法，网络很难在没有显式标签的情况下学习到真正的“3D 置信度”。很多模型直接将 2D 框的置信度照搬为 3D 置信度，导致模型对那些“2D 识别准确，但 3D 深度预测错误”的样本过度自信。</p>
+</li>
+</ul>
+<hr>
+<h3 id="2-研究方法关键数据与主要发现">2. 研究方法、关键数据与主要发现<a hidden class="anchor" aria-hidden="true" href="#2-研究方法关键数据与主要发现">#</a></h3>
+<ul>
+<li>
+<p><strong>自适应体素表示（Adaptive Voxel Representation）</strong>：有别于在全局场景中构建体素，OCM3D 直接在每个物体的 2D 候选框（Proposal）上构建局部体素。体素的尺寸由 3D 点的空间分布自适应决定，从而有效地将带有严重噪声的伪点云组织起来。</p>
+</li>
+<li>
+<p><strong>局部特征提取</strong>：摒弃了从整张图或全局点云中提取方向特征的做法，转而通过调整尺寸的图像块（Image Patch）提取局部 RoI 信息，排除了背景干扰。</p>
+</li>
+<li>
+<p><strong>主要发现</strong>：在 KITTI 数据集上，该方法大幅超越了当时的技术基准，证明了抛弃全局盲目回归，转而采用“以物体为中心”的局部几何建模能显著提升定位的鲁棒性。</p>
+</li>
+</ul>
+<figure class="align-center ">
+    <img loading="lazy" src="main.jpg#center" width="100%"/> <figcaption>
+            整体框架图
+        </figcaption>
+</figure>
+
+<hr>
+<h3 id="3-核心概念剖析34-节-decomposed-3d-detection-confidence">3. 核心概念剖析：3.4 节 (Decomposed 3D Detection Confidence)<a hidden class="anchor" aria-hidden="true" href="#3-核心概念剖析34-节-decomposed-3d-detection-confidence">#</a></h3>
+<p>这是论文提升检测指标的最核心机制之一。在自动驾驶中，网络输出的“得分”直接影响非极大值抑制（NMS）和最终决策。如果借用 2D 置信度，即使系统 100% 确认画面里有一辆车，也无法保证它估算的 3D 距离是准确的。</p>
+<p>为此，作者提出将最终的 3D 置信度 $C_{3D}$ <strong>解耦（Decompose）</strong> 为两个独立的部分：</p>
+<ol>
+<li>
+<p><strong>2D 检测置信度 ($C_{2D}$)</strong>：这代表模型在图像平面上识别该物体的确定性（比如有多大把握确认这是一个行人或一辆车）。这可以直接从 2D 检测头获取。</p>
+</li>
+<li>
+<p><strong>2D 到 3D 的提升难度 (Lifting Hardness)</strong>：这代表从 2D 平面推导到 3D 立体空间的几何契合度。</p>
+</li>
+</ol>
+<p><strong>通俗解释</strong>：</p>
+<p>想象你隔着窗户（2D 图像平面）看着外面的一辆车，需要推测它的真实立体尺寸和距离（3D 边界框）。</p>
+<ul>
+<li>
+<p>首先，你很确定眼前是一辆车，所以 $C_{2D}$ 得分很高。</p>
+</li>
+<li>
+<p>接着，你在脑海中构建了一个带有距离的 3D 立体车辆模型，并把它<strong>透视投影</strong>回窗户玻璃上。</p>
+</li>
+<li>
+<p><strong>一致性验证</strong>：如果这个玻璃上的“3D 投影框”与你肉眼看到的“真实 2D 轮廓”<strong>严丝合缝</strong>，说明你的 3D 推理在物理几何上是高度自洽的（Lifting Hardness 低，几何得分高）；如果投影出现了严重的边缘错位，说明你的深度或姿态预测出了偏差，此时无论 2D 识别多自信，整体的 3D 置信度 $C_{3D}$ 都必须受到惩罚并降低。</p>
+</li>
+</ul>
+<hr>
+<h3 id="4-客观评价与未来研究方向">4. 客观评价与未来研究方向<a hidden class="anchor" aria-hidden="true" href="#4-客观评价与未来研究方向">#</a></h3>
+<p><strong>优点</strong>：</p>
+<ul>
+<li>
+<p><strong>抗噪性强</strong>：以物体为中心的局部体素化，巧妙避开了单目深度估计在背景和远景处产生的灾难性噪声。</p>
+</li>
+<li>
+<p><strong>物理可解释性高</strong>：置信度解耦的设计赋予了网络显式的几何约束，使得输出分数能真实反映 3D 定位质量，有效减少了高分误报（False Positives）。</p>
+</li>
+</ul>
+<p><strong>缺点</strong>：</p>
+<ul>
+<li>
+<p><strong>强依赖 2D 检测质量</strong>：由于后续的所有 3D 构建和置信度计算都基于 2D 框，一旦 2D 框因为遮挡出现截断或像素级漂移，误差会被直接放大到 3D 预测中。</p>
+</li>
+<li>
+<p><strong>缺乏全局视野</strong>：纯粹的“以物体为中心”割裂了场景中物体与物体、物体与环境之间的相对关系。</p>
+</li>
+</ul>
+<p><strong>后续研究方向探讨</strong>：</p>
+<ul>
+<li>
+<p><strong>引入场景拓扑正则化 (Scene Topological Regularization)</strong>：单靠单体对象的 2D-3D 投影一致性仍显单薄。可以探索引入场景中多个目标之间的拓扑关系进行正则化约束，从全局的视角校准局部深度，弥补 Object-Centric 带来的视野局限。</p>
+</li>
+<li>
+<p><strong>多粒度特征恢复 (Multi-Granularity Feature Restoration)</strong>：针对局部 RoI 中由于遮挡导致的语义丢失，可以在特征层面进行不同粒度（从粗略轮廓到细粒度纹理）的特征恢复，以提升复杂场景下的检测精度。</p>
+</li>
+</ul>
+<hr>
+<figure class="align-center ">
+    <img loading="lazy" src="result.jpg#center" width="90%"/> <figcaption>
+            结果对比
+        </figcaption>
+</figure>
+
+<hr>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://zhaoylee.github.io/Blogs/tags/%E7%BD%AE%E4%BF%A1%E5%BA%A6%E8%A7%A3%E8%80%A6/">置信度解耦</a></li>
+      <li><a href="https://zhaoylee.github.io/Blogs/tags/3d-2d%E6%8A%95%E5%BD%B1%E5%AF%B9%E9%BD%90/">3D-2D投影对齐</a></li>
+      <li><a href="https://zhaoylee.github.io/Blogs/tags/%E6%8A%95%E5%BD%B1%E9%AA%8C%E8%AF%81/">投影验证</a></li>
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>[©2024 zhaoyli&rsquo;s Blog] <a href="https://zhaoylee.github.io/">https://zhaoylee.github.io/</a>)</span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
